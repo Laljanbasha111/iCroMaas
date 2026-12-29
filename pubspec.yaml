@@ -183,6 +183,10 @@ dependencies:
 
   flutter_map: ^6.2.1
   latlong2: ^0.9.1
+  dart_mavlink: ^0.1.0
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+  media_kit_libs_video: ^1.0.7
 
 dev_dependencies:
   flutter_test:

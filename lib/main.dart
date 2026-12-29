@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:provider/provider.dart';
 
 import 'app/theme/app_theme.dart';
@@ -31,8 +32,12 @@ import 'features/analysis/screens/comparison_screen.dart';
 import 'features/analysis/screens/quadrat_screen.dart';
 import 'features/analysis/screens/result_screen.dart';
 import 'features/chatbot/screens/chatbot_screen.dart';
+import 'features/drone/providers/drone_control_provider.dart';
+import 'features/drone/providers/drone_telemetry_provider.dart';
 import 'features/drone/screens/drone_control_screen.dart';
 import 'features/drone/screens/drone_image_crop_screen.dart';
+import 'features/drone/services/drone_communication_manager.dart';
+import 'features/drone/services/drone_video_service.dart';
 import 'features/help/screens/help_screen.dart';
 import 'features/history/screens/history_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
@@ -45,6 +50,7 @@ Future<void> main() async {
   await runZonedGuarded<Future<void>>(
         () async {
       WidgetsFlutterBinding.ensureInitialized();
+      MediaKit.ensureInitialized();
 
       FlutterError.onError = (FlutterErrorDetails details) {
         FlutterError.presentError(details);
@@ -358,6 +364,24 @@ class CropAnalyzerApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ChatbotProvider>(
           create: (_) => ChatbotProvider(),
+        ),
+        Provider<DroneCommunicationManager>(
+          create: (_) => DroneCommunicationManager(),
+          dispose: (_, DroneCommunicationManager manager) => manager.dispose(),
+        ),
+        ChangeNotifierProvider<DroneVideoService>(
+          create: (_) => DroneVideoService(),
+        ),
+        ChangeNotifierProvider<DroneTelemetryProvider>(
+          create: (BuildContext ctx) => DroneTelemetryProvider(
+            communicationManager: ctx.read<DroneCommunicationManager>(),
+          ),
+        ),
+        ChangeNotifierProvider<DroneControlProvider>(
+          create: (BuildContext ctx) => DroneControlProvider(
+            communicationManager: ctx.read<DroneCommunicationManager>(),
+            telemetryProvider: ctx.read<DroneTelemetryProvider>(),
+          ),
         ),
       ],
       child: MyApp(
